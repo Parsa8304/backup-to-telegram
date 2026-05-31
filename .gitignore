@@ -1,0 +1,13 @@
+# Local config (never commit secrets)
+backup.conf
+*.secret
+*.local
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Build output (n/a but keep clean)
+*.log

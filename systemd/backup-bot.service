@@ -1,0 +1,17 @@
+[Unit]
+Description=linux-backup-telegram bot listener
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/backup-bot.sh
+Environment=BACKUP_CONFIG=/etc/backup/backup.conf
+Restart=on-failure
+RestartSec=5
+User=root
+StandardOutput=append:/var/log/backup-bot.log
+StandardError=append:/var/log/backup-bot.log
+
+[Install]
+WantedBy=multi-user.target

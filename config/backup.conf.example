@@ -1,0 +1,82 @@
+# ============================================================
+#  linux-backup-telegram — main configuration
+#  Copy to /etc/backup/backup.conf and edit. Owned by root, mode 600.
+# ============================================================
+
+# ── Telegram ────────────────────────────────────────────────
+TELEGRAM_BOT_TOKEN="123456:ABC-DEF_your_bot_token_here"
+
+# Chat IDs that receive backups AND can trigger the bot.
+# To find yours: open https://t.me/userinfobot in Telegram.
+TELEGRAM_CHAT_IDS=(
+  "111111111"
+  # "222222222"
+)
+
+# ── Encryption ──────────────────────────────────────────────
+# File holding the AES-256 passphrase. Keep mode 600, root-owned.
+# Generate with: openssl rand -base64 32 | sudo tee /etc/backup.secret
+ENCRYPTION_PASS_FILE="/etc/backup.secret"
+
+# ── Storage ─────────────────────────────────────────────────
+BACKUP_DIR="/var/backups/auto"
+RETENTION_DAYS=30
+LOG_FILE="/var/log/backup.log"
+AUDIT_LOG="/var/log/backup-audit.log"
+
+# Files larger than this are split before being sent to Telegram
+# (Telegram bot upload limit is 50 MB).
+TG_SPLIT_BYTES=$((50 * 1024 * 1024))
+TG_PART_SIZE="45m"
+
+# ── MySQL databases (Docker) ────────────────────────────────
+# Each entry: "container_name:user:password:database"
+# The script runs `docker exec ... mysqldump` so the user only needs
+# privileges INSIDE the container (no external grants required).
+DOCKER_MYSQL_DATABASES=(
+  # "my-mysql-container:app_user:app_pass:app_db"
+)
+
+# ── MySQL databases (host) ──────────────────────────────────
+# Each entry: "host:port:user:password:database"
+# Used when MySQL is NOT in Docker. Requires `mysqldump` on the host.
+HOST_MYSQL_DATABASES=(
+  # "127.0.0.1:3306:backup_user:backup_pass:app_db"
+)
+
+# ── PostgreSQL databases (Docker) ───────────────────────────
+# Each entry: "container_name:user:password:database"
+DOCKER_PG_DATABASES=(
+  # "my-postgres-container:app_user:app_pass:app_db"
+)
+
+# ── PostgreSQL databases (host) ─────────────────────────────
+# Each entry: "host:port:user:password:database"
+HOST_PG_DATABASES=(
+  # "127.0.0.1:5432:backup_user:backup_pass:app_db"
+)
+
+# ── Directories to archive ──────────────────────────────────
+CODEBASE_DIRS=(
+  # "/opt/myapp"
+  # "/var/www/html"
+)
+
+# ── Tar excludes (applied to every codebase archive) ────────
+TAR_EXCLUDES=(
+  "node_modules"
+  ".git"
+  "vendor"
+  "__pycache__"
+  ".venv"
+  "venv"
+  "*.log"
+  ".next"
+  "dist"
+  "build"
+)
+
+# ── Schedule ────────────────────────────────────────────────
+# Used by install.sh when writing /etc/cron.d/linux-backup-telegram.
+# Edit and re-run install.sh, or edit the cron file directly.
+BACKUP_SCHEDULE="0 2 */3 * *"   # every 3 days at 02:00
